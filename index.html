@@ -44,7 +44,9 @@ This attribution concerns the handset illustration only.
       --pad-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom,0px));
       top:var(--pad-top);bottom:var(--pad-bottom);
       left:max(env(safe-area-inset-left,0px),var(--left,0px));right:max(env(safe-area-inset-right,0px),var(--right,0px))}
-    .telegram main {max-height:calc(var(--tg-viewport-stable-height,100%) - var(--pad-top) - var(--pad-bottom))}
+    /* A minimized sheet can leave Telegram's stable-height at the size
+       of its tab. Use the actual WebView box with the safe insets above. */
+    .telegram main {max-height:calc(100dvh - var(--pad-top) - var(--pad-bottom))}
     #phone {position:relative;grid-area:1/1;touch-action:none;isolation:isolate}
     #phone canvas {position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
     #lcd {background:#73a781;image-rendering:pixelated}
@@ -968,6 +970,16 @@ function viewport() {
     refresh();
   }
 }
+let restoreFrame=0;
+function restoreViewport() {
+  if (document.hidden) return;
+  if (telegram && !telegram.isFullscreen && telegram.isExpanded===false) telegram.expand();
+  viewport();
+  // The host can post the activation event before the WebView has resized.
+  // ResizeObserver handles any remaining frames of the sheet animation.
+  cancelAnimationFrame(restoreFrame);
+  restoreFrame=requestAnimationFrame(viewport);
+}
 function connect() {
   const api=window.Telegram?.WebApp;
   if (telegram || !api || !api.isVersionAtLeast) return;
@@ -983,7 +995,7 @@ function connect() {
     api.onEvent(event,viewport);
   }
   api.onEvent("deactivated",pause);
-  api.onEvent("activated",viewport);
+  api.onEvent("activated",restoreViewport);
   api.expand();
   bridgeBack();
   viewport();
@@ -1179,7 +1191,8 @@ function listen() {
   window.addEventListener("keyup",event=>setInput(event.code,undefined));
   window.addEventListener("blur",pause);
   window.addEventListener("pagehide",pause);
-  document.addEventListener("visibilitychange",()=>{ if (document.hidden) pause(); });
+  document.addEventListener("visibilitychange",()=>{ if (document.hidden) pause(); else restoreViewport(); });
+  window.addEventListener("pageshow",restoreViewport);
   window.addEventListener("resize",viewport);
   window.visualViewport?.addEventListener("resize",viewport);
   $("guide").onclick=()=>{ pause(); manual.showModal(); };
