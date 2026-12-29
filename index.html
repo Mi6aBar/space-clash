@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#080a0e">
   <meta name="referrer" content="no-referrer">
   <title>Space Clash</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MiAzOCIgZmlsbD0ibm9uZSIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj4KICA8cGF0aCBmaWxsPSIjMGIyMzJiIiBkPSJNNyAxaDEwdjJoNXYyaDR2M2g1djNoN3YzaDV2Mmg1djJoM3Y0aC0zdjJoLTV2MmgtNXYzaC03djNoLTV2MmgtNHYyaC01djJIN3YtNWgzdi00aDN2LTRoLTNWMTNoM1Y5aC0zVjVIN1oiLz4KICA8cGF0aCBmaWxsPSIjNTNkNzk5IiBkPSJNOSAxaDh2Mmg1djJoNHYzaDV2M2g0djRIMTl2LTJoLTRWOWgtM1Y1SDlaIi8+CiAgPHBhdGggZmlsbD0iI2Q5ZmZlMSIgZD0iTTkgMWg4djJoNXYyaDR2M2gtNVY2aC01VjRIOVoiLz4KICA8cGF0aCBmaWxsPSIjMTY4YjcyIiBkPSJNMTQgN2gzdjJoNHYyaDV2M2gtNnYtMmgtM3YtMmgtM1oiLz4KICA8cGF0aCBmaWxsPSIjMjhhZDgyIiBkPSJNOSAzNmg4di0yaDV2LTJoNHYtM2g1di0zaDR2LTRIMTl2MmgtNHY0aC0zdjRIOVoiLz4KICA8cGF0aCBmaWxsPSIjOTFmZmI0IiBkPSJNOSAzNmg1di0zaDR2LTNoNHYtMmg0di0zaC03djJoLTR2M2gtM3YzSDlaIi8+CiAgPHBhdGggZmlsbD0iIzBiMzQzNCIgZD0iTTExIDEyaDEwdjJoM3YtMmg2di0yaDh2Mmg0djNoNXYyaDR2NWgtNXYySDMzdjJIMTJ2LTNoLTJ2LThoMVoiLz4KICA8cGF0aCBmaWxsPSIjYTZmZmIxIiBkPSJNMTQgMTRoNnYyaDV2LTJoNXYtMmg3djJoNHYzaDV2MWg0djNoLTZ2MkgyNXYxSDE0WiIvPgogIDxwYXRoIGZpbGw9IiNmM2ZmZGEiIGQ9Ik0xNCAxNGg2djJoN3YySDE0Wm0yNCAyaDR2MWg0djFoNHYySDM4WiIvPgogIDxwYXRoIGZpbGw9IiMzZWMxOGQiIGQ9Ik0xNCAyMWgyOXYySDI3djFIMTRaIi8+CiAgPHBhdGggZmlsbD0iIzBjMzQzOCIgZD0iTTI2IDE2aDN2LTNoOHYyaDN2NEgyNloiLz4KICA8cGF0aCBmaWxsPSIjNDZjOGRjIiBkPSJNMjkgMTZoM3YtMmg0djJoMnYxaC05WiIvPgogIDxwYXRoIGZpbGw9IiNlZGZmZjgiIGQ9Ik0zMSAxNGg0djJoLTRaIi8+CiAgPHBhdGggZmlsbD0iIzBiNDg1MSIgZD0iTTExIDE0aDR2MTBoLTR6TTE4IDE4aDN2MmgtM3oiLz4KICA8cGF0aCBmaWxsPSIjYWFmZmJjIiBkPSJNMTAgMTVoM3Y4aC0zeiIvPgogIDxwYXRoIGZpbGw9IiNmMzc3M2YiIGQ9Ik01IDE1aDR2OEg1di0ySDB2LTRoNVoiLz4KICA8cGF0aCBmaWxsPSIjZmZkNTYxIiBkPSJNMyAxN2g2djRIM1oiLz4KICA8cGF0aCBmaWxsPSIjZmZmOWNkIiBkPSJNNiAxN2gzdjRINloiLz4KPC9zdmc+Cg==">
+  <meta name="description" content="Blast through eight levels of enemy fire on the ONKIA keypad. Play Space Clash in your browser or on Telegram.">
   <!--
 Space Clash 1.2.0
 Local adaptation of the supplied Space Defense 1.0.2 game from ByQ.
@@ -23,7 +24,8 @@ This attribution concerns the handset illustration only.
 -->
   <script>
     // The local build has no network dependencies. Only a Mini App launch uses the bridge.
-    if (location.protocol === "https:" && /(?:^|[#&?])tgWebApp(?:Data|Platform|Version)=/.test(location.hash+location.search)) {
+    const miniLaunch = location.protocol === "https:" && /(?:^|[#&?])tgWebApp(?:Data|Platform|Version)=/.test(location.hash+location.search);
+    if (miniLaunch) {
       const bridge = document.createElement("script");
       bridge.src = "https://telegram.org/js/telegram-web-app.js?65";
       bridge.onload = () => window.dispatchEvent(new Event("telegram-ready"));
@@ -47,7 +49,28 @@ This attribution concerns the handset illustration only.
     #phone canvas {position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
     #lcd {background:#73a781;image-rendering:pixelated}
     #keys {z-index:2}
-    #status {position:absolute;inset:45% 0 auto;text-align:center;color:var(--green);line-height:1.55}
+    #status {position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;align-items:center;
+      pointer-events:none;color:#bdeaca;text-align:center;transition:opacity .17s ease-out;
+      background:radial-gradient(ellipse at 50% 46%,#163d42,#0b1c29 42%,#060c16 80%)}
+    #status::before {content:"";position:absolute;inset:0;background-image:
+      radial-gradient(1.3px 1.3px at 23px 15px,#88efc6 65%,transparent 100%),
+      radial-gradient(1px 1px at 44px 51px,#55959f 70%,transparent 100%),
+      radial-gradient(1px 1px at 60px 23px,#91bdd9 60%,transparent 100%);
+      background-size:175px 149px,89px 127px,113px 89px;opacity:.63}
+    #status.leaving {opacity:0}
+    .launch-title {position:relative;width:min(78vw,60vh,330px);filter:drop-shadow(0 6px 0 #03121c)}
+    .launch-ship {width:min(26vw,19vh,100px);margin-bottom:min(6vh,36px);transform:rotate(-17deg);
+      filter:drop-shadow(0 0 16px #68e1aa40);animation:flight 1.6s ease-in-out infinite alternate}
+    .launch-meter {position:relative;margin-top:min(7vh,46px);width:min(154px,45vw);height:7px;
+      background:#25454d;mask:repeating-linear-gradient(90deg,#000 0 7%,transparent 7% 9%);
+      -webkit-mask:repeating-linear-gradient(90deg,#000 0 7%,transparent 7% 9%);overflow:hidden}
+    .launch-meter::after {content:"";position:absolute;inset:0;
+      background:linear-gradient(90deg,transparent 0%,#70e1a3 30%,#e0ffe2 49%,transparent 50%);
+      animation:sweep 1.15s linear infinite}
+    .launch-label {font:600 10px/1.3 system-ui;letter-spacing:3px;margin:14px 0 0 3px;color:#afd3c9}
+    @keyframes flight {to{transform:translate(5px,-8px) rotate(-17deg)}}
+    @keyframes sweep {from{transform:translateX(-50%)}to{transform:translateX(100%)}}
+    @media(prefers-reduced-motion:reduce){.launch-ship,.launch-meter::after{animation:none}#status{transition:none}}
     button {font:inherit;color:inherit;cursor:pointer;background:transparent;border:0;padding:0}
     button:focus-visible {outline:2px solid var(--green);outline-offset:3px}
     header {display:none;pointer-events:none}
@@ -82,8 +105,26 @@ This attribution concerns the handset illustration only.
       <canvas id="body"></canvas>
       <canvas id="keys"></canvas>
     </div>
-    <div id="status" role="status">Space Clash<br>Загрузка…</div>
+    <div id="status" role="status">
+      <img class="launch-ship" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MiAzOCIgZmlsbD0ibm9uZSIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj4KICA8cGF0aCBmaWxsPSIjMGIyMzJiIiBkPSJNNyAxaDEwdjJoNXYyaDR2M2g1djNoN3YzaDV2Mmg1djJoM3Y0aC0zdjJoLTV2MmgtNXYzaC03djNoLTV2MmgtNHYyaC01djJIN3YtNWgzdi00aDN2LTRoLTNWMTNoM1Y5aC0zVjVIN1oiLz4KICA8cGF0aCBmaWxsPSIjNTNkNzk5IiBkPSJNOSAxaDh2Mmg1djJoNHYzaDV2M2g0djRIMTl2LTJoLTRWOWgtM1Y1SDlaIi8+CiAgPHBhdGggZmlsbD0iI2Q5ZmZlMSIgZD0iTTkgMWg4djJoNXYyaDR2M2gtNVY2aC01VjRIOVoiLz4KICA8cGF0aCBmaWxsPSIjMTY4YjcyIiBkPSJNMTQgN2gzdjJoNHYyaDV2M2gtNnYtMmgtM3YtMmgtM1oiLz4KICA8cGF0aCBmaWxsPSIjMjhhZDgyIiBkPSJNOSAzNmg4di0yaDV2LTJoNHYtM2g1di0zaDR2LTRIMTl2MmgtNHY0aC0zdjRIOVoiLz4KICA8cGF0aCBmaWxsPSIjOTFmZmI0IiBkPSJNOSAzNmg1di0zaDR2LTNoNHYtMmg0di0zaC03djJoLTR2M2gtM3YzSDlaIi8+CiAgPHBhdGggZmlsbD0iIzBiMzQzNCIgZD0iTTExIDEyaDEwdjJoM3YtMmg2di0yaDh2Mmg0djNoNXYyaDR2NWgtNXYySDMzdjJIMTJ2LTNoLTJ2LThoMVoiLz4KICA8cGF0aCBmaWxsPSIjYTZmZmIxIiBkPSJNMTQgMTRoNnYyaDV2LTJoNXYtMmg3djJoNHYzaDV2MWg0djNoLTZ2MkgyNXYxSDE0WiIvPgogIDxwYXRoIGZpbGw9IiNmM2ZmZGEiIGQ9Ik0xNCAxNGg2djJoN3YySDE0Wm0yNCAyaDR2MWg0djFoNHYySDM4WiIvPgogIDxwYXRoIGZpbGw9IiMzZWMxOGQiIGQ9Ik0xNCAyMWgyOXYySDI3djFIMTRaIi8+CiAgPHBhdGggZmlsbD0iIzBjMzQzOCIgZD0iTTI2IDE2aDN2LTNoOHYyaDN2NEgyNloiLz4KICA8cGF0aCBmaWxsPSIjNDZjOGRjIiBkPSJNMjkgMTZoM3YtMmg0djJoMnYxaC05WiIvPgogIDxwYXRoIGZpbGw9IiNlZGZmZjgiIGQ9Ik0zMSAxNGg0djJoLTRaIi8+CiAgPHBhdGggZmlsbD0iIzBiNDg1MSIgZD0iTTExIDE0aDR2MTBoLTR6TTE4IDE4aDN2MmgtM3oiLz4KICA8cGF0aCBmaWxsPSIjYWFmZmJjIiBkPSJNMTAgMTVoM3Y4aC0zeiIvPgogIDxwYXRoIGZpbGw9IiNmMzc3M2YiIGQ9Ik01IDE1aDR2OEg1di0ySDB2LTRoNVoiLz4KICA8cGF0aCBmaWxsPSIjZmZkNTYxIiBkPSJNMyAxN2g2djRIM1oiLz4KICA8cGF0aCBmaWxsPSIjZmZmOWNkIiBkPSJNNiAxN2gzdjRINloiLz4KPC9zdmc+Cg==" alt="">
+      <img class="launch-title" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NiAyMSIgZmlsbC1ydWxlPSJldmVub2RkIj4KICA8ZGVmcz4KICAgIDxwYXRoIGlkPSJTIiBkPSJNMSAwaDZ2MkgydjFoNHYxaDF2M0g2djFIMFY2aDVWNUgxVjRIMFYxaDFaIi8+CiAgICA8cGF0aCBpZD0iUCIgZD0iTTAgMGg2djFoMXY0SDZ2MUgydjJIMFpNMiAydjJoM1YyWiIvPgogICAgPHBhdGggaWQ9IkEiIGQ9Ik0yIDBoM3YxaDF2MWgxdjZINVY2SDJ2MkgwVjJoMVYxaDFabTAgNGgzVjJIMloiLz4KICAgIDxwYXRoIGlkPSJDIiBkPSJNMSAwaDZ2MkgydjRoNXYySDFWN0gwVjFoMVoiLz4KICAgIDxwYXRoIGlkPSJFIiBkPSJNMCAwaDd2MkgydjFoNHYySDJ2MWg1djJIMFoiLz4KICAgIDxwYXRoIGlkPSJMIiBkPSJNMCAwaDJ2Nmg1djJIMFoiLz4KICAgIDxwYXRoIGlkPSJIIiBkPSJNMCAwaDJ2M2gzVjBoMnY4SDVWNUgydjNIMFoiLz4KICAgIDxnIGlkPSJzcGFjZSI+PHVzZSBocmVmPSIjUyIvPjx1c2UgaHJlZj0iI1AiIHg9IjgiLz48dXNlIGhyZWY9IiNBIiB4PSIxNiIvPjx1c2UgaHJlZj0iI0MiIHg9IjI0Ii8+PHVzZSBocmVmPSIjRSIgeD0iMzIiLz48L2c+CiAgICA8ZyBpZD0iY2xhc2giPjx1c2UgaHJlZj0iI0MiLz48dXNlIGhyZWY9IiNMIiB4PSI4Ii8+PHVzZSBocmVmPSIjQSIgeD0iMTYiLz48dXNlIGhyZWY9IiNTIiB4PSIyNCIvPjx1c2UgaHJlZj0iI0giIHg9IjMyIi8+PC9nPgogIDwvZGVmcz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1IDAuNikgc2tld1goLTExKSI+CiAgICA8dXNlIGhyZWY9IiNzcGFjZSIgZmlsbD0iIzgwOWQ5ZSIgeT0iMSIvPgogICAgPHVzZSBocmVmPSIjc3BhY2UiIGZpbGw9IiNlZmZmZWQiLz4KICAgIDx1c2UgaHJlZj0iI2NsYXNoIiBmaWxsPSIjMjQ3MzY1IiB5PSIxMSIvPgogICAgPHVzZSBocmVmPSIjY2xhc2giIGZpbGw9IiM4ZGY0YWUiIHk9IjEwIi8+CiAgPC9nPgo8L3N2Zz4K" alt="Space Clash">
+      <div class="launch-meter" aria-hidden="true"></div>
+      <span class="launch-label">LOADING</span>
+    </div>
   </main>
+  <script>
+    // Let Telegram reveal the small inline splash while the rest of the file downloads.
+    const splashStart = performance.now();
+    let launchReady = false;
+    function showLaunchScreen() {
+      if (!launchReady && window.Telegram?.WebApp) {
+        launchReady = true;
+        window.Telegram.WebApp.ready();
+      }
+    }
+    window.addEventListener("telegram-ready",showLaunchScreen,{once:true});
+    showLaunchScreen();
+  </script>
   <header hidden>
     <div class="brand"><img id="logo" alt=""><span>Space Clash</span></div>
     <button id="guide" class="icon" type="button" aria-haspopup="dialog">
@@ -946,7 +987,7 @@ function connect() {
   api.expand();
   bridgeBack();
   viewport();
-  if (display) api.ready();
+  if (display) showLaunchScreen();
 }
 window.addEventListener("telegram-ready",connect);
 
@@ -1183,17 +1224,31 @@ async function start() {
   ]);
   $("phone").hidden=false;
   $("logo").src=assets.images.space_ship;
-  $("status").hidden=true;
   document.querySelector("header").hidden=false;
   phone=new Handset(images.onkia,prefs.color);
   display=new Display(phone.lcd,images);
+  display.menu(state,prefs,run);
   // Telegram may resize the usable area after its header animation ends.
   if (window.ResizeObserver) {
     new ResizeObserver(()=>phone.resize()).observe(phone.el.parentElement);
   }
   listen();
   viewport();
-  if (telegram) telegram.ready();
+  showLaunchScreen();
+  const splash=$("status");
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wait=miniLaunch && !reduced ? Math.max(0,1050-(performance.now()-splashStart)) : 0;
+  function finishLaunch() {
+    window.removeEventListener("pointerdown",finishLaunch,true);
+    window.removeEventListener("keydown",finishLaunch,true);
+    if (splash.classList.contains("leaving")) return;
+    splash.classList.add("leaving");
+    if (reduced || !miniLaunch) splash.hidden=true;
+    else setTimeout(()=>splash.hidden=true,180);
+  }
+  window.addEventListener("pointerdown",finishLaunch,true);
+  window.addEventListener("keydown",finishLaunch,true);
+  setTimeout(finishLaunch,wait);
 }
 start().catch(error=>{
   $("status").hidden=false;
