@@ -38,8 +38,11 @@ This attribution concerns the handset illustration only.
     #sky,main {position:absolute;inset:0;width:100%;height:100%}
     #sky {background:radial-gradient(ellipse at 50% 40%,#202e43 0,#111925 42%,#080b11 82%)}
     main {display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;touch-action:none;width:auto;height:auto;
-      top:max(env(safe-area-inset-top,0px),var(--top,0px));bottom:max(env(safe-area-inset-bottom,0px),var(--bottom,0px));
+      --pad-top:max(env(safe-area-inset-top,0px),var(--top,0px));
+      --pad-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom,0px));
+      top:var(--pad-top);bottom:var(--pad-bottom);
       left:max(env(safe-area-inset-left,0px),var(--left,0px));right:max(env(safe-area-inset-right,0px),var(--right,0px))}
+    .telegram main {max-height:calc(var(--tg-viewport-stable-height,100%) - var(--pad-top) - var(--pad-bottom))}
     #phone {position:relative;grid-area:1/1;touch-action:none;isolation:isolate}
     #phone canvas {position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
     #lcd {background:#73a781;image-rendering:pixelated}
@@ -520,6 +523,16 @@ function material(source, shapes, color) {
   return c.canvas;
 }
 
+// The approved Android layout is 1264 x 2780. The visible shell spans
+// source x=26..834, with transparent margins on either side of the PNG.
+// Establish the LCD and keypad geometry once, then scale everything together.
+const shellWidth = 808;
+const shellHeight = shellWidth * 2780 / 1264;
+const lcdScale = 570 / 410;
+const lcdTop = shellHeight * 0.263;
+const glassScale = 257 * lcdScale / 388;
+const keypadStart = lcdTop + 406 * glassScale;
+
 class Handset {
   constructor(texture,color) {
     this.source = texture;
@@ -535,19 +548,17 @@ class Handset {
   }
 
   resize() {
-    const area = this.el.parentElement;
-    const h = Math.min(area.clientHeight,area.clientWidth*2.55);
-    if (!h || !area.clientWidth) return;
-    const body = Math.min(area.clientWidth, h/(area.clientWidth > h*0.72 ? 2.12 : 1.74));
-    const sx = body/808, w = sx*864, scale = 570*sx/410;
-    const sy = 257*scale/388;
-    const top = h*0.263;
+    const area = this.el.parentElement.getBoundingClientRect();
+    const sx = Math.min(area.width/shellWidth,area.height/shellHeight);
+    if (!(sx>0)) return;
     const dpr = Math.min(3,window.devicePixelRatio || 1);
-    const cap = Math.round((top-18*sy)*dpr)/dpr;
-    const start = Math.round((top+406*sy)*dpr)/dpr;
+    if (this.layout?.sx === sx && this.layout.dpr === dpr) return;
+    const w = 864*sx, h = shellHeight*sx, scale = lcdScale*sx;
+    const cap = (lcdTop-18*glassScale)*sx;
+    const start = keypadStart*sx;
     const ky = (h-start)/936;
-    const gx = 427*sx-240*scale, gy = top-12*scale;
-    this.layout = {w,h,sx,scale,cap,start,ky,gx,gy};
+    const gx = 427*sx-240*scale, gy = lcdTop*sx-12*scale;
+    this.layout = {w,h,sx,scale,cap,start,ky,gx,gy,dpr};
     Object.assign(this.el.style,{width:w+"px",height:h+"px",transform:"translateX(" + (2*sx) + "px)"});
     for (const canvas of [this.base,this.keys]) {
       canvas.width = Math.round(w*dpr);
@@ -1176,6 +1187,10 @@ async function start() {
   document.querySelector("header").hidden=false;
   phone=new Handset(images.onkia,prefs.color);
   display=new Display(phone.lcd,images);
+  // Telegram may resize the usable area after its header animation ends.
+  if (window.ResizeObserver) {
+    new ResizeObserver(()=>phone.resize()).observe(phone.el.parentElement);
+  }
   listen();
   viewport();
   if (telegram) telegram.ready();
